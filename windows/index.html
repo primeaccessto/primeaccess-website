@@ -254,7 +254,8 @@ function submitQuote(e){
   var btn=document.getElementById('q-send'), st=document.getElementById('q-status');
   if(qv('q-honey')) return false;
   btn.disabled=true; btn.textContent='Sending...'; st.style.color='#474747'; st.textContent='';
-  fetch('https://formsubmit.co/ajax/primeaccess.to@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+  var ac=window.AbortController?new AbortController():null; if(ac) setTimeout(function(){ac.abort();},25000);
+  fetch('https://formsubmit.co/ajax/primeaccess.to@gmail.com',{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify({_subject:'New quote request: '+qv('q-service'),_template:'table',_captcha:'false',Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
   .then(function(r){return r.json();})
   .then(function(d){
