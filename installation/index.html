@@ -269,8 +269,8 @@ function submitQuote(e){
   btn.disabled=true; btn.textContent='Sending...'; st.style.color='#474747'; st.textContent='';
   var slow=setTimeout(function(){btn.textContent='Still sending...'; st.textContent='Almost there, thanks for waiting.';},6000);
   var ac=window.AbortController?new AbortController():null; if(ac) setTimeout(function(){ac.abort();},25000);
-  fetch('https://formsubmit.co/ajax/primeaccess.to@gmail.com',{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify({_subject:'New quote request: '+qv('q-service'),_template:'table',_captcha:'false',Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
+  fetch('https://api.web3forms.com/submit',{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({access_key:'9f2568ee-8cdc-4b82-88e3-a6cf9d77f831',subject:'New quote request: '+qv('q-service')+' ('+qv('q-area')+')',from_name:'PrimeAccess website',replyto:qv('q-email')||undefined,Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
   .then(function(r){return r.json();})
   .then(function(d){
     clearTimeout(slow);
