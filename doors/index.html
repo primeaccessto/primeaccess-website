@@ -183,8 +183,10 @@ input,select,textarea{font-family:inherit}
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Name<input id="q-name" type="text" required autocomplete="name" placeholder="Your name" style="height: 48px; border: 1.5px solid #DADCE0; border-radius: 10px; padding: 0 14px; font-size: 16px"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Phone<input id="q-phone" type="tel" required autocomplete="tel" placeholder="(416) 555-0123" style="height: 48px; border: 1.5px solid #DADCE0; border-radius: 10px; padding: 0 14px; font-size: 16px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Email (optional)<input id="q-email" type="email" autocomplete="email" placeholder="you@example.com" style="height: 48px; border: 1.5px solid #DADCE0; border-radius: 10px; padding: 0 14px; font-size: 16px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">City or area<input id="q-area" type="text" required autocomplete="address-level2" placeholder="e.g. Vaughan, North York" style="height: 48px; border: 1.5px solid #DADCE0; border-radius: 10px; padding: 0 14px; font-size: 16px"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Service needed<select id="q-service" style="height: 48px; border: 1.5px solid #DADCE0; border-radius: 10px; padding: 0 12px; font-size: 16px; background: #fff"><option>Garage door repair</option><option>New garage door / opener</option><option>Locksmith</option><option selected>Doors</option><option>Windows</option><option>Installation</option></select></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">What's the problem?<textarea id="q-msg" rows="3" placeholder="e.g. door won't close, broken spring, need rekey…" style="border: 1.5px solid #DADCE0; border-radius: 10px; padding: 12px 14px; font-size: 16px; resize: vertical"></textarea></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">What's the problem?<textarea id="q-msg" rows="3" required placeholder="e.g. door won't close, broken spring, need rekey…" style="border: 1.5px solid #DADCE0; border-radius: 10px; padding: 12px 14px; font-size: 16px; resize: vertical"></textarea></label>
 <input type="text" name="_honey" id="q-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none">
 <button type="submit" id="q-send" class="pa-btn" style="height: 54px; border: 0; border-radius: 999px; background: #000; color: #0BFF5B; font-weight: 800; font-size: 17px; cursor: pointer; font-family: inherit">Send my request</button>
 <button type="button" onclick="sendQuote('wa')" style="height: 48px; border: 2px solid #000; border-radius: 999px; background: #fff; color: #000; font-weight: 700; font-size: 16px; cursor: pointer; font-family: inherit">Or send it on WhatsApp</button>
@@ -231,9 +233,21 @@ input,select,textarea{font-family:inherit}
 </div>
 <script>
 function qv(id){return (document.getElementById(id).value||'').trim();}
+function waQuote(){
+  document.getElementById('quote').scrollIntoView({behavior:'smooth',block:'start'});
+  var st=document.getElementById('q-status');
+  st.style.color='#474747'; st.textContent='Fill this in, then tap "Or send it on WhatsApp". Your message will be written for you.';
+  setTimeout(function(){document.getElementById('q-name').focus({preventScroll:true});},500);
+  return false;
+}
 function sendQuote(via){
-  var text=['Hi Prime Access, I would like a free quote.','Name: '+qv('q-name'),'Phone: '+qv('q-phone'),'Service: '+qv('q-service'),'Details: '+qv('q-msg')].join('\n');
-  window.open('https://wa.me/14374272418?text='+encodeURIComponent(text),'_blank');
+  var f=document.getElementById('quote');
+  if(qv('q-honey')) return;
+  if(!f.reportValidity()) return;
+  var lines=['Hi Prime Access, I would like a free quote.','Name: '+qv('q-name'),'Phone: '+qv('q-phone')];
+  if(qv('q-email')) lines.push('Email: '+qv('q-email'));
+  lines.push('Area: '+qv('q-area'),'Service: '+qv('q-service'),'Details: '+qv('q-msg'));
+  window.open('https://wa.me/14374272418?text='+encodeURIComponent(lines.join('\n')),'_blank');
 }
 function submitQuote(e){
   e.preventDefault();
@@ -241,7 +255,7 @@ function submitQuote(e){
   if(qv('q-honey')) return false;
   btn.disabled=true; btn.textContent='Sending...'; st.style.color='#474747'; st.textContent='';
   fetch('https://formsubmit.co/ajax/primeaccess.to@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify({_subject:'New quote request: '+qv('q-service'),_template:'table',_captcha:'false',Name:qv('q-name'),Phone:qv('q-phone'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
+    body:JSON.stringify({_subject:'New quote request: '+qv('q-service'),_template:'table',_captcha:'false',Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
   .then(function(r){return r.json();})
   .then(function(d){
     if(d && (d.success===true || d.success==='true')){
