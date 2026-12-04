@@ -261,10 +261,16 @@ function submitQuote(e){
   if(qv('q-honey')) return false;
   btn.disabled=true; btn.textContent='Sending...'; st.style.color='#474747'; st.textContent='';
   var slow=setTimeout(function(){btn.textContent='Still sending...'; st.textContent='Almost there, thanks for waiting.';},6000);
-  var ac=window.AbortController?new AbortController():null; if(ac) setTimeout(function(){ac.abort();},25000);
-  fetch('https://api.web3forms.com/submit',{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify({access_key:'9f2568ee-8cdc-4b82-88e3-a6cf9d77f831',subject:'New quote request: '+qv('q-service')+' ('+qv('q-area')+')',from_name:'PrimeAccess website',replyto:qv('q-email')||undefined,Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
-  .then(function(r){return r.json();})
+  var fields={Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname};
+  function post(url,type,body){
+    var ac=window.AbortController?new AbortController():null; if(ac) setTimeout(function(){ac.abort();},12000);
+    return fetch(url,{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':type,'Accept':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(d){ if(d && (d.success===true || d.success==='true')) return d; throw new Error('fail'); });
+  }
+  // Google sheet and email first; Web3Forms only if Google does not answer.
+  post('https://script.google.com/macros/s/AKfycbw43ZW9Rzw-1Vz5rWT67P_rzfoCW-MK18zpNG35-hcun9usqaZ62QWBzulrhHHYyguZzw/exec','text/plain;charset=utf-8',fields)
+  .catch(function(){ return post('https://api.web3forms.com/submit','application/json',Object.assign({access_key:'9f2568ee-8cdc-4b82-88e3-a6cf9d77f831',subject:'New quote request: '+qv('q-service')+' ('+qv('q-area')+')',from_name:'PrimeAccess website',replyto:qv('q-email')||undefined},fields)); })
   .then(function(d){
     clearTimeout(slow);
     if(d && (d.success===true || d.success==='true')){
