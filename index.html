@@ -306,11 +306,13 @@ function submitQuote(e){
   var btn=document.getElementById('q-send'), st=document.getElementById('q-status');
   if(qv('q-honey')) return false;
   btn.disabled=true; btn.textContent='Sending...'; st.style.color='#474747'; st.textContent='';
+  var slow=setTimeout(function(){btn.textContent='Still sending...'; st.textContent='Almost there, thanks for waiting.';},6000);
   var ac=window.AbortController?new AbortController():null; if(ac) setTimeout(function(){ac.abort();},25000);
   fetch('https://formsubmit.co/ajax/primeaccess.to@gmail.com',{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify({_subject:'New quote request: '+qv('q-service'),_template:'table',_captcha:'false',Name:qv('q-name'),Phone:qv('q-phone'),Email:qv('q-email'),Area:qv('q-area'),Service:qv('q-service'),Details:qv('q-msg'),Page:location.pathname})})
   .then(function(r){return r.json();})
   .then(function(d){
+    clearTimeout(slow);
     if(d && (d.success===true || d.success==='true')){
       document.getElementById('quote').reset();
       btn.textContent='Request sent';
@@ -318,8 +320,9 @@ function submitQuote(e){
     } else { throw new Error('fail'); }
   })
   .catch(function(){
+    clearTimeout(slow);
     btn.disabled=false; btn.textContent='Send my request';
-    st.style.color='#B00020'; st.textContent='Sorry, that didn\'t go through. Please call 437-427-2418 or use WhatsApp.';
+    st.style.color='#474747'; st.textContent='Our email is busy right now. Tap "Or send it on WhatsApp" below, your details are already filled in, or call us at 437-427-2418.';
   });
   return false;
 }
